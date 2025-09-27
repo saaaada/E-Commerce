@@ -12,6 +12,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $Meta_Description = trim($_POST['Meta-Description']);
     $status = trim($_POST['status']);
     $catogery_id = mt_rand(111111, 999999);
+    $slug  = slug($Catogery_name);
     // Validation
     if (empty($Catogery_name) || empty($Meta_Title) || empty($Meta_Keyword) || empty($Meta_Description)) {
         $errors[] = "One of the fields become empty";
@@ -24,14 +25,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         // header("Location: add-catogery.php");
     }
     if (!empty($errors)) {
-        $_SESSION['errors'] = $errors;   // ✅ Save errors in session
+        $_SESSION['errors'] = $errors;
         header("Location: add-catogery.php");
         exit();
     }
     if (empty($errors)) {
 
         $stmt = $con->prepare("INSERT INTO ecom_category (`Catogery-Name`, `Meta-Title`, `Meta-Keyword`,`catogery-id`, `Meta-Description`,`State`, `slug-url`) VALUES(?,?,?,?,?,?,?)");
-        $stmt->bind_param("sssssss", $Catogery_name, $Meta_Title, $Meta_Keyword, $catogery_id, $Meta_Description, $status, $Catogery_name);
+        $stmt->bind_param("sssssss", $Catogery_name, $Meta_Title, $Meta_Keyword, $catogery_id, $Meta_Description, $status, $slug);
         if ($stmt->execute()) {
             // echo "Data inserted sucessfully";
             $_SESSION['exe'] = "The Data inserted sucessfully";
@@ -41,6 +42,33 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $con->close();
         exit();
     }
+}
+// function for slug parameter
+function slug($text)
+{
+    // replace non letter or digits by -
+    $text = preg_replace('~[^\pL\d]+~u', '-', $text);
+
+    // transliterate
+    $text = iconv('utf-8', 'us-ascii//TRANSLIT', $text);
+
+    // remove unwanted characters
+    $text = preg_replace('~[^-\w]+~', '', $text);
+
+    // trim
+    $text = trim($text, '-');
+
+    // remove duplicate -
+    $text = preg_replace('~-+~', '-', $text);
+
+    // lowercase
+    $text = strtolower($text);
+
+    if (empty($text)) {
+        return 'n-a';
+    }
+
+    return $text;
 }
 ?>
 

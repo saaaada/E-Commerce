@@ -32,7 +32,7 @@ if (session_status() === PHP_SESSION_NONE) {
     <?php unset($_SESSION['errors']);  // Clear errors after displaying ?>
   <?php endif; ?>
     <?php if (isset($_SESSION['exe'])): ?>
-         <div class="alert alert-danger">
+         <div class="alert alert-success">
         <div><?= $_SESSION['exe'] ?></div>
     <?php unset($_SESSION['exe']);  // Clear errors after displaying ?>
     </div>
